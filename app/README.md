@@ -52,3 +52,22 @@ are surfaced while in-memory state remains usable.
 
 See [`REFERENCES.md`](./REFERENCES.md) for libraries, licenses, and design
 inspiration.
+
+## Analytics and backups
+
+The Analytics view separates current operational counts (which exclude
+archived requests) from historical counts (which include them). Historical
+periods use the browser's local calendar. A request is counted once in a
+selected period when it has at least one recorded transition to Completed in
+that period; its latest qualifying completion is used for average elapsed
+resolution time. A current completed request without a completion activity
+can use its stored `completedAt`; missing timestamps are not inferred.
+Completion trend buckets count each request once per interval, so a reopened
+request completed in separate intervals can appear in more than one bucket.
+Workload counts unresolved assigned requests and do not represent staff
+performance or hours worked.
+
+Settings & Backup exports a versioned JSON snapshot containing the complete
+application data and validates an import before showing its replacement
+preview. Confirmed imports are validated and written through the existing
+storage adapter before replacing shared in-memory state.

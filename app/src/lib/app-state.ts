@@ -20,6 +20,8 @@ export type AppDataOperation = (
 export type AppStateAction =
   | { type: "hydrate"; data: AppData; source: HydrationSource }
   | { type: "hydrationFailed"; error: string }
+  | { type: "restoreData"; data: AppData }
+  | { type: "restoreFailed"; error: string }
   | { type: "operate"; operation: AppDataOperation; context: OperationContext }
   | { type: "persistenceFailed"; error: string }
   | { type: "persistenceSucceeded" }
@@ -63,6 +65,23 @@ export function appStateReducer(
         hydration: "error",
         hydrationError: action.error,
       };
+    case "restoreData":
+      if (state.hydration !== "ready" || state.data === null) {
+        return { ...state, operationError: "Application data is not ready to restore." };
+      }
+      try {
+        assertValidAppData(action.data);
+      } catch (error) {
+        return { ...state, operationError: messageOf(error) };
+      }
+      return {
+        ...state,
+        data: action.data,
+        persistenceError: null,
+        operationError: null,
+      };
+    case "restoreFailed":
+      return { ...state, operationError: action.error };
     case "operate": {
       if (state.hydration !== "ready" || state.data === null) {
         return {

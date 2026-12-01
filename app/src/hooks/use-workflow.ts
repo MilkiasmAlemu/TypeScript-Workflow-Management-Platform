@@ -17,12 +17,14 @@ export interface Workflow {
   operationError: string | null;
   persistenceError: string | null;
   run: (operation: AppDataOperation) => void;
+  restoreData: (data: AppData) => { ok: boolean; error?: string };
   dismissOperationError: () => void;
 }
 
 interface WorkflowContextValue {
   state: AppState;
   dispatch: Dispatch<AppStateAction>;
+  restoreData: (data: AppData) => { ok: boolean; error?: string };
 }
 
 export const WorkflowContext = createContext<WorkflowContextValue | null>(null);
@@ -33,7 +35,7 @@ export function useWorkflow(): Workflow {
     throw new Error("useWorkflow must be used within a WorkflowProvider.");
   }
 
-  const { state, dispatch } = value;
+  const { state, dispatch, restoreData } = value;
   return useMemo(
     () => ({
       data: state.data,
@@ -54,10 +56,11 @@ export function useWorkflow(): Workflow {
         };
         dispatch({ type: "operate", operation, context });
       },
+      restoreData,
       dismissOperationError() {
         dispatch({ type: "dismissOperationError" });
       },
     }),
-    [dispatch, state],
+    [dispatch, restoreData, state],
   );
 }

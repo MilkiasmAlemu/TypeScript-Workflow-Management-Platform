@@ -9,6 +9,8 @@ import {
   saveAppData,
   type StorageAdapter,
 } from "@/lib/storage";
+import { restoreBackupData } from "@/lib/backup";
+import type { AppData } from "@/types/domain";
 
 interface WorkflowProviderProps {
   children: ReactNode;
@@ -77,8 +79,27 @@ export function WorkflowProvider({ children }: WorkflowProviderProps) {
     }
   }, [state.data, state.hydration]);
 
+  const restoreData = (data: AppData): { ok: boolean; error?: string } => {
+    try {
+      if (state.hydration !== "ready" || state.data === null) {
+        throw new Error("Application data is not ready to restore.");
+      }
+      const storage = storageRef.current;
+      if (storage === null) {
+        throw new Error("Browser storage is not available.");
+      }
+      restoreBackupData(data, storage);
+      dispatch({ type: "restoreData", data });
+      return { ok: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not restore backup.";
+      dispatch({ type: "restoreFailed", error: message });
+      return { ok: false, error: message };
+    }
+  };
+
   return (
-    <WorkflowContext.Provider value={{ state, dispatch }}>
+    <WorkflowContext.Provider value={{ state, dispatch, restoreData }}>
       {state.hydrationError !== null && (
         <p role="alert" className="border-b border-destructive/30 bg-destructive/5 px-6 py-3 text-sm text-destructive">
           Saved data could not be loaded. Existing browser data was left

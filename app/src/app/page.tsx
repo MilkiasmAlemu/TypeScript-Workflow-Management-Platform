@@ -4,10 +4,10 @@ import {
   Archive,
   ArrowDown,
   ArrowUp,
+  ChartColumn,
   Check,
   ChevronRight,
   CircleAlert,
-  Clock3,
   FilePlus2,
   FolderKanban,
   History,
@@ -16,6 +16,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  Settings,
   Trash2,
   UserRound,
   UsersRound,
@@ -61,6 +62,9 @@ import {
   RequestFiltersBar,
 } from "@/components/request-filters";
 import { RequestTable } from "@/components/request-table";
+import { AnalyticsDashboard } from "@/components/analytics-dashboard";
+import { BackupPanel } from "@/components/backup-panel";
+import { ActivityTimeline } from "@/components/activity-timeline";
 import {
   createEmptyRequestFilters,
   queryRequests,
@@ -74,7 +78,7 @@ import {
   type Status,
 } from "@/types/domain";
 
-type View = "requests" | "staff" | "requesters" | "categories" | "archive";
+type View = "requests" | "staff" | "requesters" | "categories" | "archive" | "analytics" | "settings";
 type RequestDraft = {
   title: string;
   description: string;
@@ -103,12 +107,6 @@ function dateLabel(value: string) {
     day: "numeric",
     year: "numeric",
   }).format(new Date(value));
-}
-
-function shortDate(value: string) {
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(
-    new Date(value),
-  );
 }
 
 function categoryName(id: string) {
@@ -518,6 +516,8 @@ export default function Home() {
     { id: "staff", label: "Staff", icon: UsersRound },
     { id: "requesters", label: "Requesters", icon: UserRound },
     { id: "categories", label: "Categories", icon: FolderKanban },
+    { id: "analytics", label: "Analytics", icon: ChartColumn },
+    { id: "settings", label: "Settings & Backup", icon: Settings },
   ];
 
   return (
@@ -620,6 +620,9 @@ export default function Home() {
               )}
             </div>
           )}
+
+          {view === "analytics" && <AnalyticsDashboard data={data} />}
+          {view === "settings" && <BackupPanel data={data} onRestore={workflow.restoreData} />}
 
           {(view === "staff" || view === "requesters") && (
             <section className="directory-page">
@@ -829,7 +832,6 @@ function RequestDetail({
   const allowedStatuses = getAvailableTransitions(request);
   const assignees = request.assigneeIds.map((id) => data.staff.find((person) => person.id === id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
   const availableStaff = data.staff.filter((person) => person.isActive && !request.assigneeIds.includes(person.id));
-  const timeline = [...request.activities].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const onNoteSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!note.trim()) { setNoteError("Write a note before adding it."); return; }
@@ -870,11 +872,7 @@ function RequestDetail({
         {!request.archivedAt && availableStaff.length > 0 && <div className="assign-row"><label className="sr-only" htmlFor="assign-staff">Assign staff member</label><select className="field" id="assign-staff" value={assignId} onChange={(event) => setAssignId(event.target.value)}><option value="">Choose staff member</option>{availableStaff.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select><button className="button button-quiet button-small" type="button" disabled={!assignId} onClick={() => { onAssign(assignId); setAssignId(""); }}><Plus size={14} /> Assign</button></div>}
       </section>
       {!request.archivedAt && request.status !== "Completed" && <section className="detail-section"><h3>Add progress note</h3><form className="note-form" onSubmit={onNoteSubmit} noValidate><label className="sr-only" htmlFor="progress-note">Progress note</label><textarea id="progress-note" rows={3} className={fieldClass(noteError)} value={note} placeholder="Share an update with the team…" aria-invalid={Boolean(noteError)} onChange={(event) => { setNote(event.target.value); setNoteError(""); }} />{noteError && <small className="field-error">{noteError}</small>}<div className="note-footer"><span>{actorId ? `Posting as ${data.staff.find((person) => person.id === actorId)?.name ?? "staff"}` : "Posting as workspace admin"}</span><button type="submit" className="button button-primary button-small"><Plus size={14} /> Add note</button></div></form></section>}
-      <section className="detail-section activity-section"><div className="section-title-row"><h3>Activity</h3><span className="count-pill">{timeline.length}</span></div><ol className="activity-list">{timeline.map((activity) => {
-        const staff = activity.actorStaffId ? data.staff.find((person) => person.id === activity.actorStaffId) : null;
-        const description = activity.type === "status_changed" ? `${activity.fromStatus} → ${activity.toStatus}` : activity.type === "reopened" ? "Reopened" : activity.type.replaceAll("_", " ");
-        return <li key={activity.id}><span className={`activity-icon activity-${activity.type}`}><Clock3 size={13} /></span><div><div className="activity-heading"><strong>{description}</strong><time dateTime={activity.createdAt}>{shortDate(activity.createdAt)}</time></div><p>{activity.message}</p>{staff && <small>by {staff.name}</small>}</div></li>;
-      })}</ol></section>
+      <ActivityTimeline activities={request.activities} staff={data.staff} />
     </div>
   </aside>;
 }
