@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Service Desk
 
-## Getting Started
+CSC461 TypeScript IT Service Request Management Platform.
 
-First, run the development server:
+## Development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to use the request
+workspace. The interface supports request search, include/exclude filters,
+sorting, workflow operations, and staff, requester, and category management.
+Search, filters, and sorting are in-memory UI state; workflow data is stored as
+a validated, versioned browser `localStorage` snapshot.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-## Learn More
+## Foundation
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js App Router with strict TypeScript.
+- Pure request workflow and directory functions under `src/lib/`.
+- Domain types and runtime data validation under `src/types/` and `src/lib/`.
+- Synthetic fixture data in `src/data/sample-data.ts`.
+- `WorkflowProvider` exposes validated state and operation dispatch through
+  `useWorkflow()` in client components.
+- `src/lib/storage.ts` reads and writes versioned localStorage snapshots.
+- Focused Node test-runner tests using `tsx`.
+- Tailwind CSS 4 and shadcn/ui using its Base UI components.
+- Lucide React icons.
+- `components.json` contains the shadcn/ui aliases and theme setup.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Parent categories are permanent canonical records; custom subcategories belong
+to exactly one parent. Deactivating staff or requesters preserves existing
+request references while preventing their use for new assignments or requests.
+Assignees are ordered, with the first ID in `assigneeIds` representing primary
+responsibility. Domain operations return new application data rather than
+mutating the supplied state.
+Request functions accept an optional clock and ID factory for deterministic
+tests; production defaults use the current time and secure random UUIDs.
+If a saved snapshot is malformed, unsupported, or invalid, the app reports the
+problem and does not replace it with sample data. Browser persistence errors
+are surfaced while in-memory state remains usable.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [`REFERENCES.md`](./REFERENCES.md) for libraries, licenses, and design
+inspiration.
