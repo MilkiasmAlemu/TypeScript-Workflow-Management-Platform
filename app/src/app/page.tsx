@@ -17,6 +17,8 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  Table2,
+  Columns3,
   Trash2,
   UserRound,
   UsersRound,
@@ -35,9 +37,12 @@ import {
   RequestFiltersBar,
 } from "@/components/request-filters";
 import { RequestTable } from "@/components/request-table";
+import { KanbanBoard } from "@/components/kanban-board";
 import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 import { BackupPanel } from "@/components/backup-panel";
 import { ActivityTimeline } from "@/components/activity-timeline";
+import { SavedViewsControl } from "@/components/saved-views-control";
+import { AppearanceControl } from "@/components/appearance-control";
 import {
   createEmptyRequestFilters,
   queryRequests,
@@ -51,6 +56,7 @@ import {
   type Status,
 } from "@/types/domain";
 import type { OperationCommand } from "@/lib/api-operations";
+import type { RequestViewState } from "@/lib/saved-views";
 
 type View = "requests" | "staff" | "requesters" | "categories" | "archive" | "analytics" | "settings";
 type RequestDraft = {
@@ -370,6 +376,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<RequestFilters>(createEmptyRequestFilters);
   const [sort, setSort] = useState<RequestSort>({ field: "urgency", direction: "desc" });
+  const [requestDisplay, setRequestDisplay] = useState<"table" | "board">("table");
   const [actorId, setActorId] = useState("");
   const [requestDialog, setRequestDialog] = useState<Request | "new" | null>(null);
   const [directoryDialog, setDirectoryDialog] = useState<{
@@ -530,6 +537,7 @@ export default function Home() {
             <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14} /><strong>{nav.find((item) => item.id === view)?.label}</strong></div>
           </div>
           <div className="mode-indicator" role="status">{workflow.mode === "database" ? "PostgreSQL" : "Browser storage"}{workflow.pending ? " · Saving…" : ""}</div>
+          <AppearanceControl />
           <label className="actor-select">
             <span>Acting as</span>
             <select aria-label="Select acting staff member" value={actorId} onChange={(event) => setActorId(event.target.value)}>
@@ -561,13 +569,27 @@ export default function Home() {
                 </div>
                 <section className="panel request-table-panel">
                   <div className="table-toolbar">
-                    <div className="table-title"><h2>{view === "archive" ? "Archived requests" : "All requests"}</h2><span className="count-pill">{visibleRequests.length}</span></div>
+                    <div className="table-heading-controls">
+                      <div className="table-title"><h2>{view === "archive" ? "Archived requests" : "All requests"}</h2><span className="count-pill">{visibleRequests.length}</span></div>
+                      {view === "requests" && <div className="request-display-selector" role="group" aria-label="Request display">
+                        <button type="button" className={requestDisplay === "table" ? "display-selected" : ""} aria-pressed={requestDisplay === "table"} onClick={() => setRequestDisplay("table")}><Table2 size={14} /> Table</button>
+                        <button type="button" className={requestDisplay === "board" ? "display-selected" : ""} aria-pressed={requestDisplay === "board"} onClick={() => setRequestDisplay("board")}><Columns3 size={14} /> Board</button>
+                      </div>}
+                    </div>
                     <RequestFiltersBar data={data} filters={filters} onFiltersChange={setFilters}
                       query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />
+                    {view === "requests" && <SavedViewsControl current={{ query, filters, sort }}
+                      onApply={(saved: RequestViewState) => { setQuery(saved.query); setFilters(saved.filters); setSort(saved.sort); }} />}
                   </div>
-                  <RequestTable requests={visibleRequests} staff={data.staff} requesters={data.requesters}
-                    subcategories={data.subcategories} selectedId={selectedId}
-                    archiveView={view === "archive"} onSelect={setSelectedId} />
+                  {view === "requests" && requestDisplay === "board"
+                    ? <KanbanBoard requests={visibleRequests} staff={data.staff} subcategories={data.subcategories}
+                        selectedId={selectedId} pending={workflow.pending} onSelect={setSelectedId} onStatus={doStatusChange} />
+                    : <RequestTable requests={visibleRequests} staff={data.staff} requesters={data.requesters}
+                        subcategories={data.subcategories} selectedId={selectedId}
+                        archiveView={view === "archive"} pending={workflow.pending} onSelect={setSelectedId}
+                        onUrgency={(request, urgencyScore) => run({ type: "editRequest", requestId: request.id, input: { urgencyScore, actorStaffId: actor } })}
+                        onTitle={(request, title) => run({ type: "editRequest", requestId: request.id, input: { title: title.trim(), actorStaffId: actor } })}
+                        onStatus={doStatusChange} />}
                 </section>
               </section>
               {selectedRequest && (

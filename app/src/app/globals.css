@@ -2636,3 +2636,567 @@
     flex-direction: column;
   }
 }
+
+.table-heading-controls,
+.request-display-selector,
+.request-display-selector button,
+.saved-views-control,
+.saved-views-control form,
+.appearance-control,
+.appearance-control > div {
+  display: flex;
+  align-items: center;
+}
+
+.table-heading-controls {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.request-display-selector {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #e6e8ed;
+  border-radius: 6px;
+  background: #f7f8fa;
+}
+
+.request-display-selector button {
+  min-height: 26px;
+  gap: 5px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  color: #707887;
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.request-display-selector button.display-selected {
+  color: #3459d5;
+  background: #fff;
+  box-shadow: 0 1px 3px #1720331a;
+}
+
+.saved-views-control {
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0 16px 10px;
+}
+
+.saved-views-control select,
+.saved-views-control input {
+  height: 29px;
+  max-width: 150px;
+  padding: 0 7px;
+  border: 1px solid #e6e8ed;
+  border-radius: 5px;
+  color: #626a77;
+  background: #fff;
+  font-size: 10px;
+}
+
+.saved-views-control form {
+  gap: 4px;
+}
+
+.saved-view-local-note {
+  color: #8a909b;
+  font-size: 9px;
+}
+
+.saved-view-error {
+  flex-basis: 100%;
+  color: #b93643;
+  font-size: 10px;
+}
+
+.appearance-control {
+  gap: 6px;
+  color: #858b96;
+  font-size: 10px;
+}
+
+.appearance-control > div {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #e6e8ed;
+  border-radius: 6px;
+  background: #f7f8fa;
+}
+
+.appearance-control button {
+  width: 25px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  color: #707887;
+  background: transparent;
+  cursor: pointer;
+}
+
+.appearance-control button[aria-pressed="true"] {
+  color: #3459d5;
+  background: #fff;
+  box-shadow: 0 1px 3px #1720331a;
+}
+
+.appearance-control > span[role="alert"] {
+  position: absolute;
+  top: 53px;
+  right: 12px;
+  z-index: 20;
+  color: #b93643;
+  background: #fff;
+}
+
+.inline-title-cell,
+.inline-title-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inline-title-cell .request-title-button {
+  min-width: 0;
+  flex: 1;
+}
+
+.inline-edit-button {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  color: #9298a3;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.request-table tr:hover .inline-edit-button,
+.inline-edit-button:focus-visible {
+  opacity: 1;
+}
+
+.inline-title-form input,
+.inline-urgency input,
+.inline-status-select {
+  min-width: 70px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #dfe3eb;
+  border-radius: 5px;
+  color: #353a45;
+  background: #fff;
+  font-size: 10px;
+}
+
+.inline-title-form input {
+  width: 160px;
+}
+
+.inline-urgency {
+  position: relative;
+}
+
+.inline-urgency input {
+  width: 70px;
+}
+
+.inline-urgency input[aria-invalid="true"] {
+  border-color: #c33f4a;
+}
+
+.inline-field-error {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #fff;
+  background: #a9313d;
+  font-size: 9px;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: 11px;
+  overflow-x: auto;
+  padding: 14px;
+  align-items: start;
+}
+
+.kanban-column {
+  min-height: 230px;
+  padding: 9px;
+  border: 1px solid #e8eaf0;
+  border-radius: 8px;
+  background: #f8f9fb;
+}
+
+.kanban-column-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 2px 9px;
+}
+
+.kanban-column-heading h3 {
+  margin: 0;
+  color: #454c58;
+  font-size: 11px;
+}
+
+.kanban-cards {
+  display: grid;
+  gap: 7px;
+}
+
+.kanban-card {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e7e9ef;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 1px 2px #17203308;
+}
+
+.kanban-card-selected {
+  border-color: #91a5f2;
+  box-shadow: 0 0 0 2px #3459d51a;
+}
+
+.kanban-card-title {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kanban-card-title > span {
+  overflow: hidden;
+  color: #9097a3;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanban-card-title > strong {
+  color: #323743;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.kanban-card-title:hover > strong {
+  color: #3459d5;
+}
+
+.kanban-card-meta {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.kanban-assignees {
+  overflow: hidden;
+  color: #727a87;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanban-status-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f1f4;
+  color: #8a909b;
+  font-size: 9px;
+}
+
+.kanban-status-control select {
+  max-width: 135px;
+  height: 26px;
+  padding: 0 5px;
+  border: 1px solid #e6e8ed;
+  border-radius: 4px;
+  color: #626a77;
+  background: #fff;
+  font-size: 9px;
+}
+
+.kanban-empty {
+  margin: 5px 2px;
+  color: #979daa;
+  font-size: 10px;
+}
+
+@media (max-width: 850px) {
+  .saved-views-control {
+    padding-left: 0;
+  }
+
+  .appearance-control > span:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .table-heading-controls {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .appearance-control {
+    margin-left: auto;
+  }
+
+  .mode-indicator {
+    margin-left: 0;
+  }
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #191b1f;
+  --foreground: #e7e9ee;
+  --card: #23262c;
+  --card-foreground: #e7e9ee;
+  --popover: #25282e;
+  --popover-foreground: #e7e9ee;
+  --muted: #2b2e35;
+  --muted-foreground: #a0a6b2;
+  --border: #3a3e47;
+  --input: #414651;
+  --sidebar: #202329;
+  --sidebar-foreground: #e7e9ee;
+  --sidebar-border: #383c45;
+}
+
+html.dark body,
+html.dark .app-shell {
+  color: #e7e9ee;
+  background: #191b1f;
+}
+
+html.dark .sidebar,
+html.dark .topbar,
+html.dark .panel,
+html.dark .summary-card,
+html.dark .detail-panel,
+html.dark .modal-card,
+html.dark .filter-popover,
+html.dark .kanban-card {
+  color: #e7e9ee;
+  background: #23262c;
+  border-color: #3a3e47;
+}
+
+html.dark .sidebar,
+html.dark .topbar {
+  background: #202329;
+}
+
+html.dark .breadcrumbs strong,
+html.dark .page-heading h1,
+html.dark .table-title h2,
+html.dark .panel-heading h2,
+html.dark .analytics-section-heading h2,
+html.dark .analytics-stat strong,
+html.dark .detail-title h2,
+html.dark .detail-section h3,
+html.dark .info-grid strong,
+html.dark .form-control > span,
+html.dark .request-title-button strong,
+html.dark .kanban-card-title > strong,
+html.dark .kanban-column-heading h3 {
+  color: #e7e9ee;
+}
+
+html.dark .page-subtitle,
+html.dark .request-table td,
+html.dark .detail-label,
+html.dark .request-description,
+html.dark .info-grid span,
+html.dark .info-grid small,
+html.dark .summary-card > span,
+html.dark .analytics-section-heading p,
+html.dark .analytics-bar-row > span,
+html.dark .analytics-table td,
+html.dark .analytics-table th,
+html.dark .workload-panel,
+html.dark .sidebar-label,
+html.dark .sidebar-bottom small,
+html.dark .breadcrumbs,
+html.dark .actor-select,
+html.dark .mode-indicator,
+html.dark .saved-view-local-note {
+  color: #a7adba;
+}
+
+html.dark .nav-item,
+html.dark .button-quiet,
+html.dark .icon-button,
+html.dark .filter-option,
+html.dark .filter-chip,
+html.dark .kanban-assignees,
+html.dark .kanban-status-control {
+  color: #c1c6d0;
+}
+
+html.dark .nav-active,
+html.dark .nav-count {
+  color: #aebeff;
+  background: #303959;
+}
+
+html.dark .request-table th {
+  color: #a7adba;
+  background: #282b32;
+}
+
+html.dark .request-table tbody tr,
+html.dark .table-toolbar,
+html.dark .panel-heading,
+html.dark .detail-section,
+html.dark .kanban-status-control {
+  border-color: #373b44;
+}
+
+html.dark .request-table tbody tr:hover,
+html.dark .request-table tbody tr.row-selected,
+html.dark .filter-option:hover {
+  background: #2a2e36;
+}
+
+html.dark .field,
+html.dark .actor-select select,
+html.dark .search-box,
+html.dark .search-box input,
+html.dark .sort-control select,
+html.dark .filter-menu > summary,
+html.dark .sort-direction,
+html.dark .filter-state,
+html.dark .saved-views-control select,
+html.dark .saved-views-control input,
+html.dark .appearance-control > div,
+html.dark .inline-title-form input,
+html.dark .inline-urgency input,
+html.dark .inline-status-select,
+html.dark .kanban-status-control select,
+html.dark .reason-form textarea,
+html.dark .note-form textarea {
+  color: #e1e4eb;
+  background: #1d2025;
+  border-color: #414651;
+}
+
+html.dark .button-quiet,
+html.dark .request-display-selector,
+html.dark .appearance-control > div {
+  background: #2b2e35;
+  border-color: #414651;
+}
+
+html.dark .button-quiet:hover:not(:disabled),
+html.dark .icon-button:hover:not(:disabled) {
+  background: #363a43;
+}
+
+html.dark .request-display-selector button.display-selected,
+html.dark .appearance-control button[aria-pressed="true"] {
+  color: #c1ceff;
+  background: #3a4155;
+}
+
+html.dark .kanban-column {
+  background: #202329;
+  border-color: #3a3e47;
+}
+
+html.dark .count-pill,
+html.dark .assignee-chip,
+html.dark .filter-chip {
+  color: #c1c6d0;
+  background: #343840;
+}
+
+html.dark .analytics-bar-track,
+html.dark .trend-bars {
+  background: #353941;
+}
+
+html.dark .analytics-stat,
+html.dark .backup-preview {
+  color: #e7e9ee;
+  background: #202329;
+  border-color: #3a3e47;
+}
+
+html.dark .analytics-period select {
+  color: #e1e4eb;
+  background: #1d2025;
+  border-color: #414651;
+}
+
+html.dark .backup-action strong,
+html.dark .backup-preview-title h3,
+html.dark .backup-summary-grid {
+  color: #d3d7e0;
+}
+
+html.dark .backup-action small,
+html.dark .trend-column > span {
+  color: #a7adba;
+}
+
+html.dark .backup-warning {
+  color: #e1bb74;
+}
+
+html.dark .button-danger {
+  color: #ff9aa1;
+  background: #352529;
+  border-color: #80464d;
+}
+
+html.dark .backup-error {
+  color: #ffb0b6;
+  background: #3b2529;
+  border-color: #80464d;
+}
+
+html.dark .backup-success {
+  color: #a3e2be;
+  background: #24372d;
+  border-color: #3e7455;
+}
+
+html.dark .empty-state strong,
+html.dark .analytics-empty {
+  color: #c1c6d0;
+}
+
+html.dark .status-new { color: #afc0ff; background: #2d3858; }
+html.dark .status-assigned { color: #f0ca7a; background: #463a23; }
+html.dark .status-in-progress { color: #c4aaff; background: #3b3155; }
+html.dark .status-waiting { color: #efb779; background: #493422; }
+html.dark .status-completed { color: #91d6b3; background: #264537; }
+html.dark .status-archived { color: #c1c6d0; background: #343840; }

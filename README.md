@@ -2,24 +2,26 @@
 
 CSC461 Programming Languages — Fall 2026
 
-## Project Track
 Track 1 — Learn a New Programming Language
 
-## Primary Language
-TypeScript
+Primary language: TypeScript
 
-## Project Goal
-Learn TypeScript fundamentals and apply them by developing a workflow-management web application.
+This repository contains the Service Desk rebuild: a local IT service-request
+management application built with Next.js, TypeScript, React, and PostgreSQL.
+The application supports both PostgreSQL API mode and browser-only
+`localStorage` mode.
 
-## Current Progress
-- Began learning TypeScript fundamentals
-- Created the project workspace
-- Set up the initial Next.js/TypeScript development environment
-- Created the Git/GitHub project repository
+## Application
 
-## Planned Application
-A workflow-management system for creating, organizing, prioritizing, and tracking tasks or cases through different statuses.
+See [`app/README.md`](./app/README.md) for prerequisites, setup, both storage
+modes, migration and seed instructions, tests, architecture, and limitations.
+The application code, SQL migrations, synthetic sample data, automated tests,
+and package lockfile are in [`app/`](./app/).
 
-## Current Structure
-- `app/` — TypeScript/Next.js application
-- `Learning/` — TypeScript learning notes and exercises
+## Repository contents
+
+- `app/` — the Next.js application and its full-stack implementation.
+- `Learning/` — TypeScript learning notes and exercises.
+
+The rebuild is developed in its dedicated Git worktree. The original
+application is kept separate and is not modified by the rebuild.

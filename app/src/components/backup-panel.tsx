@@ -36,8 +36,11 @@ export function BackupPanel({
       const link = document.createElement("a");
       link.href = url;
       link.download = `service-desk-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.style.display = "none";
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setSuccess(`Backup exported from ${mode === "database" ? "PostgreSQL" : "browser storage"}. Keep the downloaded JSON file somewhere safe.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not export backup.");
