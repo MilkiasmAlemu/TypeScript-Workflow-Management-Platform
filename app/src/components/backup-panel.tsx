@@ -2,36 +2,47 @@
 
 import { useRef, useState } from "react";
 import { AlertCircle, Check, Download, FileUp, RotateCcw } from "lucide-react";
-import { exportBackup, importBackup, summarizeBackup } from "@/lib/backup";
+import { importBackup, summarizeBackup } from "@/lib/backup";
 import type { AppData } from "@/types/domain";
+import type { StorageMode } from "@/hooks/use-workflow";
 
 export function BackupPanel({
   data,
   onRestore,
+  onExport,
+  mode,
+  pending,
 }: {
   data: AppData;
-  onRestore: (data: AppData) => { ok: boolean; error?: string };
+  onRestore: (data: AppData, rawBackup?: string) => Promise<boolean>;
+  onExport: () => Promise<string>;
+  mode: StorageMode;
+  pending: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<AppData | null>(null);
+  const [previewRaw, setPreviewRaw] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const download = () => {
+  const download = async () => {
     setError("");
     setSuccess("");
+    setBusy(true);
     try {
-      const contents = exportBackup(data);
+      const contents = await onExport();
       const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
       link.download = `service-desk-backup-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      setSuccess("Backup exported. Keep the downloaded JSON file somewhere safe.");
+      setSuccess(`Backup exported from ${mode === "database" ? "PostgreSQL" : "browser storage"}. Keep the downloaded JSON file somewhere safe.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not export backup.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -39,10 +50,13 @@ export function BackupPanel({
     setError("");
     setSuccess("");
     setPreview(null);
+    setPreviewRaw(null);
     if (!file) return;
     setBusy(true);
     try {
-      setPreview(importBackup(await file.text()));
+      const raw = await file.text();
+      setPreview(importBackup(raw));
+      setPreviewRaw(raw);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not read backup file.");
       if (inputRef.current) inputRef.current.value = "";
@@ -51,18 +65,25 @@ export function BackupPanel({
     }
   };
 
-  const restore = () => {
-    if (!preview) return;
+  const restore = async () => {
+    if (!preview || previewRaw === null) return;
     setError("");
     setSuccess("");
-    const result = onRestore(preview);
-    if (!result.ok) {
-      setError(result.error ?? "Could not restore backup.");
-      return;
+    setBusy(true);
+    try {
+      if (!await onRestore(preview, previewRaw)) {
+        setError("Restore failed. The existing workspace was left unchanged.");
+        return;
+      }
+      setPreview(null);
+      setPreviewRaw(null);
+      if (inputRef.current) inputRef.current.value = "";
+      setSuccess(`Backup restored to ${mode === "database" ? "PostgreSQL" : "browser storage"}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not restore backup.");
+    } finally {
+      setBusy(false);
     }
-    setPreview(null);
-    if (inputRef.current) inputRef.current.value = "";
-    setSuccess("Backup restored and saved to this browser.");
   };
 
   const summary = preview ? summarizeBackup(preview) : null;
@@ -75,7 +96,7 @@ export function BackupPanel({
       <div className="panel-heading"><div><h2>Export workspace</h2><p>Download all requests, directory records, categories, archive data, and activity history.</p></div></div>
       <div className="backup-action">
         <div><strong>Versioned JSON backup</strong><small>Includes {data.requests.length} requests and their complete activity history.</small></div>
-        <button type="button" className="button button-primary" onClick={download}><Download size={15} /> Export backup</button>
+        <button type="button" className="button button-primary" disabled={busy || pending} onClick={() => void download()}><Download size={15} /> {busy ? "Exporting…" : "Export backup"}</button>
       </div>
     </section>
     <section className="panel backup-panel">
@@ -87,7 +108,7 @@ export function BackupPanel({
         <button type="button" className="button button-quiet" disabled={busy} onClick={() => inputRef.current?.click()}><FileUp size={15} /> {busy ? "Validating…" : "Choose file"}</button>
       </div>
       {summary && <div className="backup-preview" aria-live="polite">
-        <div className="backup-preview-title"><div><span className="eyebrow">VALIDATED BACKUP PREVIEW</span><h3>Ready to restore</h3></div><button type="button" className="button button-quiet button-small" onClick={() => { setPreview(null); if (inputRef.current) inputRef.current.value = ""; }}>Cancel</button></div>
+        <div className="backup-preview-title"><div><span className="eyebrow">VALIDATED BACKUP PREVIEW</span><h3>Ready to restore</h3></div><button type="button" className="button button-quiet button-small" onClick={() => { setPreview(null); setPreviewRaw(null); if (inputRef.current) inputRef.current.value = ""; }}>Cancel</button></div>
         <div className="backup-summary-grid">
           <span><strong>{summary.requests}</strong> requests ({summary.archivedRequests} archived)</span>
           <span><strong>{summary.activities}</strong> activity entries</span>
@@ -96,8 +117,8 @@ export function BackupPanel({
           <span><strong>{summary.categories}</strong> categories</span>
           <span><strong>{summary.subcategories}</strong> subcategories</span>
         </div>
-        <div className="backup-warning"><AlertCircle size={15} /><span>Restoring replaces all current workspace data in this browser.</span></div>
-        <button type="button" className="button button-danger" onClick={restore}><RotateCcw size={15} /> Confirm restore</button>
+        <div className="backup-warning"><AlertCircle size={15} /><span>Restoring replaces all current workspace data in {mode === "database" ? "PostgreSQL" : "this browser"}.</span></div>
+        <button type="button" className="button button-danger" disabled={busy || pending} onClick={() => void restore()}><RotateCcw size={15} /> {busy ? "Restoring…" : "Confirm restore"}</button>
       </div>}
     </section>
   </section>;

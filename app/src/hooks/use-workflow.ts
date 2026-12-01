@@ -6,8 +6,12 @@ import {
   useMemo,
   type Dispatch,
 } from "react";
-import type { AppData, OperationContext } from "@/types/domain";
-import type { AppDataOperation, AppState, AppStateAction } from "@/lib/app-state";
+import type { AppData } from "@/types/domain";
+import type { AppState, AppStateAction } from "@/lib/app-state";
+import type { OperationCommand } from "@/lib/api-operations";
+import type { StorageMode } from "@/lib/storage-mode";
+
+export type { StorageMode } from "@/lib/storage-mode";
 
 export interface Workflow {
   data: AppData | null;
@@ -16,15 +20,25 @@ export interface Workflow {
   error: string | null;
   operationError: string | null;
   persistenceError: string | null;
-  run: (operation: AppDataOperation) => void;
-  restoreData: (data: AppData) => { ok: boolean; error?: string };
+  mode: StorageMode;
+  revision: number | null;
+  pending: boolean;
+  conflict: boolean;
+  run: (command: OperationCommand) => Promise<boolean>;
+  restoreData: (data: AppData, rawBackup?: string) => Promise<boolean>;
+  exportBackup: () => Promise<string>;
+  reload: () => Promise<boolean>;
   dismissOperationError: () => void;
 }
 
 interface WorkflowContextValue {
   state: AppState;
+  mode: StorageMode;
   dispatch: Dispatch<AppStateAction>;
-  restoreData: (data: AppData) => { ok: boolean; error?: string };
+  run: Workflow["run"];
+  restoreData: Workflow["restoreData"];
+  exportBackup: Workflow["exportBackup"];
+  reload: Workflow["reload"];
 }
 
 export const WorkflowContext = createContext<WorkflowContextValue | null>(null);
@@ -35,7 +49,7 @@ export function useWorkflow(): Workflow {
     throw new Error("useWorkflow must be used within a WorkflowProvider.");
   }
 
-  const { state, dispatch, restoreData } = value;
+  const { state, mode, dispatch, run, restoreData, exportBackup, reload } = value;
   return useMemo(
     () => ({
       data: state.data,
@@ -44,23 +58,18 @@ export function useWorkflow(): Workflow {
       error: state.hydrationError,
       operationError: state.operationError,
       persistenceError: state.persistenceError,
-      run(operation: AppDataOperation) {
-        const context: OperationContext = {
-          now: () => new Date().toISOString(),
-          createId: () => {
-            if (!globalThis.crypto?.randomUUID) {
-              throw new Error("A secure UUID generator is not available.");
-            }
-            return globalThis.crypto.randomUUID();
-          },
-        };
-        dispatch({ type: "operate", operation, context });
-      },
+      mode,
+      revision: state.revision,
+      pending: state.pending,
+      conflict: state.conflict,
+      run,
       restoreData,
+      exportBackup,
+      reload,
       dismissOperationError() {
         dispatch({ type: "dismissOperationError" });
       },
     }),
-    [dispatch, restoreData, state],
+    [dispatch, exportBackup, mode, reload, restoreData, run, state],
   );
 }

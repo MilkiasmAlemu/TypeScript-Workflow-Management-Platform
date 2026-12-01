@@ -1,7 +1,7 @@
 import type { AppData, OperationContext } from "@/types/domain";
 import { assertValidAppData } from "@/lib/validation";
 
-export type HydrationSource = "sample" | "saved";
+export type HydrationSource = "sample" | "saved" | "database";
 
 export interface AppState {
   hydration: "loading" | "ready" | "error";
@@ -10,6 +10,9 @@ export interface AppState {
   hydrationError: string | null;
   persistenceError: string | null;
   operationError: string | null;
+  revision: number | null;
+  pending: boolean;
+  conflict: boolean;
 }
 
 export type AppDataOperation = (
@@ -18,8 +21,13 @@ export type AppDataOperation = (
 ) => AppData;
 
 export type AppStateAction =
-  | { type: "hydrate"; data: AppData; source: HydrationSource }
+  | { type: "hydrate"; data: AppData; source: HydrationSource; revision?: number }
   | { type: "hydrationFailed"; error: string }
+  | { type: "reloadFailed"; error: string }
+  | { type: "operationStarted" }
+  | { type: "operationSucceeded"; data: AppData; revision: number }
+  | { type: "localOperationSucceeded"; data: AppData }
+  | { type: "operationFailed"; error: string; conflict: boolean }
   | { type: "restoreData"; data: AppData }
   | { type: "restoreFailed"; error: string }
   | { type: "operate"; operation: AppDataOperation; context: OperationContext }
@@ -34,6 +42,9 @@ export const initialAppState: AppState = {
   hydrationError: null,
   persistenceError: null,
   operationError: null,
+  revision: null,
+  pending: false,
+  conflict: false,
 };
 
 export function appStateReducer(
@@ -49,6 +60,7 @@ export function appStateReducer(
           ...state,
           hydration: "error",
           hydrationError: messageOf(error),
+          pending: false,
         };
       }
       return {
@@ -58,12 +70,64 @@ export function appStateReducer(
         hydrationError: null,
         persistenceError: null,
         operationError: null,
+        revision: action.revision ?? null,
+        pending: false,
+        conflict: false,
       };
     case "hydrationFailed":
       return {
         ...state,
         hydration: "error",
         hydrationError: action.error,
+        pending: false,
+      };
+    case "reloadFailed":
+      return { ...state, pending: false, operationError: action.error };
+    case "operationStarted":
+      return { ...state, pending: true, operationError: null, conflict: false };
+    case "operationSucceeded":
+      try {
+        assertValidAppData(action.data);
+      } catch (error) {
+        return {
+          ...state,
+          pending: false,
+          operationError: messageOf(error),
+        };
+      }
+      return {
+        ...state,
+        data: action.data,
+        revision: action.revision,
+        pending: false,
+        operationError: null,
+        conflict: false,
+        persistenceError: null,
+      };
+    case "localOperationSucceeded":
+      try {
+        assertValidAppData(action.data);
+      } catch (error) {
+        return {
+          ...state,
+          pending: false,
+          operationError: messageOf(error),
+        };
+      }
+      return {
+        ...state,
+        data: action.data,
+        pending: false,
+        operationError: null,
+        conflict: false,
+        persistenceError: null,
+      };
+    case "operationFailed":
+      return {
+        ...state,
+        pending: false,
+        operationError: action.error,
+        conflict: action.conflict,
       };
     case "restoreData":
       if (state.hydration !== "ready" || state.data === null) {

@@ -6,14 +6,14 @@ CSC461 TypeScript IT Service Request Management Platform.
 
 ```bash
 npm ci
-npm run dev
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to use the request
-workspace. The interface supports request search, include/exclude filters,
-sorting, workflow operations, and staff, requester, and category management.
-Search, filters, and sorting are in-memory UI state; workflow data is stored as
-a validated, versioned browser `localStorage` snapshot.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) to use the request
+workspace. The interface supports search, include/exclude filters, sorting,
+workflow operations, analytics, backup, and directory management. Select
+PostgreSQL API mode or browser `localStorage` mode with `APP_STORAGE_MODE`;
+the active mode is shown in the workspace.
 
 ## Checks
 
@@ -30,8 +30,9 @@ npm run build
 - Pure request workflow and directory functions under `src/lib/`.
 - Domain types and runtime data validation under `src/types/` and `src/lib/`.
 - Synthetic fixture data in `src/data/sample-data.ts`.
-- `WorkflowProvider` exposes validated state and operation dispatch through
-  `useWorkflow()` in client components.
+- `WorkflowProvider` exposes validated asynchronous state and operations
+  through `useWorkflow()` in client components. PostgreSQL mode treats server
+  snapshots and revisions as authoritative; browser mode uses localStorage.
 - `src/lib/storage.ts` reads and writes versioned localStorage snapshots.
 - Focused Node test-runner tests using `tsx`.
 - Tailwind CSS 4 and shadcn/ui using its Base UI components.
@@ -69,5 +70,71 @@ performance or hours worked.
 
 Settings & Backup exports a versioned JSON snapshot containing the complete
 application data and validates an import before showing its replacement
-preview. Confirmed imports are validated and written through the existing
-storage adapter before replacing shared in-memory state.
+preview. Confirmed imports replace the selected source transactionally in
+database mode, or through the existing storage adapter in browser mode.
+
+## Local PostgreSQL API
+
+The local-only PostgreSQL backend uses the `pg` driver. Copy `.env.example` to
+`.env.local` and fill in the local database credentials; `.env.local` is
+ignored by Git. The default mode is PostgreSQL when `PGHOST`, `PGDATABASE`,
+and `PGUSER` are configured; otherwise it is browser mode. Set
+`APP_STORAGE_MODE=database` or `APP_STORAGE_MODE=browser` to explicitly select
+a mode. An explicit database selection never falls back to browser storage on
+connection failure. Never expose these unauthenticated development endpoints
+to a public network.
+
+From `app/`, apply the versioned schema migration with:
+
+```sh
+npm run db:migrate
+```
+
+Migrations are tracked in `workflow_schema_migrations`, run transactionally,
+and fail on conflicting pre-existing tables rather than replacing them. The
+initial migration creates the schema and permanent parent categories; it does
+not seed or replace requests, people, subcategories, or activity history.
+
+To add the synthetic sample dataset to an empty workspace:
+
+```sh
+npm run db:seed
+```
+
+The seed command refuses to run when application data already exists. For
+database mode, apply migrations, optionally seed the empty workspace, and run
+Next.js on loopback:
+
+```sh
+npm run db:migrate
+npm run db:seed
+npm run dev -- --hostname 127.0.0.1
+```
+
+For browser-only operation, PostgreSQL credentials are not required:
+
+```sh
+APP_STORAGE_MODE=browser npm run dev -- --hostname 127.0.0.1
+```
+
+In database mode, requests, analytics, and backups use the API and PostgreSQL;
+application records are not read from or written to localStorage. Browser mode
+continues to use the versioned localStorage snapshot. The modes do not
+automatically synchronize. To explicitly transfer data between them, export a
+backup from the source mode, choose it in the destination mode, review the
+preview, and confirm restoration.
+
+The backend exposes `GET /api/workspace`, `POST /api/operations`,
+`GET /api/backup`, and `POST /api/backup/restore`. Mutations include the
+workspace `expectedRevision`; a stale revision receives HTTP 409 and requires
+an explicit workspace reload before retrying.
+
+PostgreSQL integration tests create and drop a uniquely named temporary schema
+in the configured local database:
+
+```sh
+npm run test:db
+```
+
+They require the same connection settings as the migration command and do not
+truncate or modify the normal `public` schema.
