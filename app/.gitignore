@@ -15,7 +15,13 @@
 
 # next.js
 /.next/
+/.next-e2e-*/
 /out/
+/test-results/
+/playwright-report/
+/.e2e-test-schema
+/.e2e-test-backup.json
+/.e2e-test-owner
 
 # production
 /build

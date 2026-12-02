@@ -1,142 +1,123 @@
 # Service Desk
 
-CSC461 TypeScript IT Service Request Management Platform.
+A TypeScript IT Service Request Management Platform for CSC461. Features
+include request lifecycle and assignment management, activity history,
+searchable and filterable table and Kanban views, saved views, staff/requester
+and category management, analytics, appearance preferences, and validated
+backup and restoration.
 
-## Prerequisites and installation
+**Technology:** Next.js 16, React 19, TypeScript, Tailwind CSS 4,
+Lucide icons, optional PostgreSQL, and Playwright acceptance tests.
+
+**Published source:** [final-submission branch](https://github.com/MilkiasmAlemu/TypeScript-Workflow-Management-Platform/tree/final-submission).
+
+## Requirements
 
 - Node.js 20.9 or later and npm.
-- PostgreSQL 16 for database mode and PostgreSQL integration tests. PostgreSQL
-  is not required for browser-only mode.
+- PostgreSQL 16 only for database mode and database integration tests.
 
-Run npm commands from `app/`. Install the lockfile-pinned dependencies with:
+## Quick start: browser-only mode
 
-```sh
-npm ci
-```
-
-## Browser-only development
-
-Browser mode uses this browser's `localStorage` and needs no PostgreSQL
-credentials:
-
-```sh
-APP_STORAGE_MODE=browser npm run dev -- --hostname 127.0.0.1
-```
-
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). In Windows PowerShell,
-set the variable for this command with
-`$env:APP_STORAGE_MODE="browser"; npm run dev -- --hostname 127.0.0.1`.
-
-## PostgreSQL development
-
-Copy `.env.example` to `.env.local` and replace its placeholder password with
-the local PostgreSQL role password. From `app/`, on macOS/Linux:
-
-```sh
-cp .env.example .env.local
-```
-
-Keep `.env.local` private; Git ignores it. The example selects database mode
-and uses `127.0.0.1:5432`. Configure the database and role named there, or
-change the values to match your local setup.
-
-Apply the versioned schema migrations:
-
-```sh
-npm run db:migrate
-```
-
-Migrations run transactionally and never drop or replace populated tables.
-
-Optionally populate a genuinely empty workspace with synthetic demonstration
-data:
-
-```sh
-npm run db:seed
-```
-
-The seed command refuses to overwrite a populated workspace. Start Next.js on
+From this directory, install the locked dependencies and start the app on
 loopback:
 
 ```sh
+npm ci
+APP_STORAGE_MODE=browser npm run dev -- --hostname 127.0.0.1
+```
+
+Open <http://127.0.0.1:3000>. Browser mode stores workspace data in this
+browser's localStorage and does not require PostgreSQL. In Windows
+PowerShell, run `$env:APP_STORAGE_MODE="browser"; npm run dev -- --hostname 127.0.0.1`.
+
+## Optional PostgreSQL mode
+
+Copy `.env.example` to `.env.local`, configure the local PostgreSQL connection,
+and keep `.env.local` private. Create the database and role named in that file,
+or adjust its values to match your local setup. From this directory:
+
+```sh
+cp .env.example .env.local
+npm run db:migrate
+npm run db:seed
 npm run dev -- --hostname 127.0.0.1
 ```
 
-When `APP_STORAGE_MODE` is omitted, the app selects database mode if
-`PGHOST`, `PGDATABASE`, and `PGUSER` are configured; otherwise it selects
-browser mode. Explicit database mode never falls back to localStorage on a
-database error.
+Seeding is optional and only works on an empty workspace; it inserts synthetic
+demonstration data. Migrations do not drop or replace populated tables. When
+`APP_STORAGE_MODE` is omitted, the app selects database mode when the required
+PostgreSQL connection settings are present and browser mode otherwise.
+Database failures do not silently switch modes.
+
+The app has no authentication and is intended for loopback-only local use.
+Do not expose it on a public network.
 
 ## Production preview
-
-Build and run the production server on loopback:
 
 ```sh
 npm run build
 npm run start -- --hostname 127.0.0.1
 ```
 
-Set `APP_STORAGE_MODE=browser` when previewing without PostgreSQL. The
-unauthenticated API is intended for local development only; never bind it to a
-public network.
+Set `APP_STORAGE_MODE=browser` before starting if PostgreSQL is not configured.
 
-## Verification
+## Tests
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
 npm run test:db
-npm run build
+npm run test:e2e
 ```
 
-`npm run test:db` requires PostgreSQL connection settings. Integration tests
-create a uniquely named temporary schema and do not truncate the normal
-`public` schema.
+Database integration tests require PostgreSQL connection settings. The
+Playwright suite also requires loopback PostgreSQL and a Playwright Chromium
+browser; it creates a uniquely named disposable schema and uses separate
+loopback ports and isolated browser contexts. It does not seed or replace the
+normal `public` workspace. Install the browser once if needed:
 
-## Features
+```sh
+npx playwright install chromium
+```
 
-The app supports request creation and editing; controlled status transitions,
-completion, reopening, assignment ordering, progress notes, archiving, and
-activity history; staff, requester, and category management; search,
-include/exclude filters, sorting, Table and Board views; inline title, urgency,
-and status editing; analytics; and versioned backup export and validated
-restoration.
+## Source layout
 
-Saved views and light/dark/system appearance preferences are stored locally
-per browser and are not part of PostgreSQL records or backups. The application
-does not include authentication, remote deployment, drag-and-drop Kanban, or
+- `src/app/` — Next.js pages, layout, styling, and API routes.
+- `src/components/` — request views, dialogs, controls, workflow provider.
+- `src/hooks/` — workflow React hook.
+- `src/lib/` — domain rules, validation, storage, PostgreSQL, API, analytics,
+  backup, search, and saved-view logic.
+- `src/types/`, `src/data/` — domain types and synthetic fixtures.
+- `migrations/`, `scripts/` — database schema changes, migration and seed
+  commands, and isolated E2E database setup.
+- `tests/`, `e2e/` — unit and database integration tests, plus browser
+  acceptance tests.
+
+PostgreSQL and browser storage are separate modes and do not synchronize
+automatically. Data can be transferred using the validated backup workflow.
+Saved views and appearance preferences are browser-local. The application does
+not include authentication, remote deployment, drag-and-drop Kanban, or
 synchronized saved views.
 
-## Architecture
+## Known acceptance-test issues
 
-- `src/app/` — Next.js App Router page and HTTP API route handlers.
-- `src/components/` — workflow provider, forms, panels, and views.
-- `src/hooks/` — React workflow hook.
-- `src/lib/` — domain operations and validation, analytics, backup, API client,
-  browser storage adapter, and PostgreSQL repository.
-- `src/types/` — strict domain types.
-- `src/data/` — synthetic fixture data.
-- `migrations/` and `scripts/` — versioned SQL migrations and guarded seed.
-- `tests/` — unit tests and isolated PostgreSQL integration tests.
+The latest recorded Playwright run passed 13 of 17 tests. Four failures remain
+documented in the development archive and are not represented as passing:
 
-PostgreSQL mode uses the server API as its authoritative source; browser mode
-uses the versioned localStorage snapshot. The modes do not synchronize
-automatically. To transfer data, export a backup in one mode, select it in the
-other mode, review the validated preview, and confirm restoration.
+- The requests table can overflow horizontally at a 390px viewport.
+- An open filter popover can block the Reset control.
+- Restoring a backup with invalid relationships returns HTTP 500.
+- An open dialog can block the stale-revision “Reload workspace” action.
 
-Database mode exposes `GET /api/workspace`, `POST /api/operations`,
-`GET /api/backup`, and `POST /api/backup/restore`. Mutations include
-`expectedRevision`; a stale revision returns HTTP 409 and requires an explicit
-workspace reload before retrying.
+These are pending corrections and require manual review after visual
+refinements.
 
-The analytics dashboard excludes archived requests from operational counts
-and includes them in historical analytics. Historical periods use local
-calendar boundaries. Within a period, each request is counted once for
-completion and its latest qualifying completion event is used for elapsed
-resolution time. Completion trend buckets count each request once per interval.
-Missing timestamps are not inferred. Workload counts are assignment counts,
-not staff performance or hours worked.
+## Development disclosure
 
-See [`REFERENCES.md`](./REFERENCES.md) for external packages, licenses, and
-design inspiration.
+AI tools assisted with implementation and testing during development. Review
+and understand the submitted code and follow the course's disclosure
+requirements; this README does not claim independent implementation or mastery.
+
+See [REFERENCES.md](./REFERENCES.md) for libraries, licenses, and design
+attribution.
